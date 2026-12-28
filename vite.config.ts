@@ -4,8 +4,18 @@ import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
 
-export default defineConfig(() => {
+// The demo build runs the API in the browser, so its Node modules are replaced (see src/demo).
+const demoShims = Object.fromEntries(
+  ['async_hooks', 'crypto', 'express', 'fs', 'path', 'pg'].map((name) => [
+    name,
+    path.resolve(import.meta.dirname, `src/demo/shims/${name}.ts`),
+  ]),
+);
+
+export default defineConfig(({mode}) => {
+  const isDemo = mode === 'demo';
   return {
+    define: {'import.meta.env.VITE_DEMO': JSON.stringify(String(isDemo))},
     plugins: [
       react(),
       tailwindcss(),
@@ -46,6 +56,7 @@ export default defineConfig(() => {
     resolve: {
       dedupe: ['react', 'react-dom'],
       alias: {
+        ...(isDemo ? demoShims : {}),
         '@': path.resolve(import.meta.dirname, '.'),
       },
     },

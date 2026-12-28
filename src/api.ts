@@ -47,6 +47,20 @@ export class ApiError extends Error {
   }
 }
 
+async function send(
+  path: string,
+  options: RequestInit,
+  headers: Record<string, string>
+): Promise<{ status: number; json: Record<string, unknown> }> {
+  if (import.meta.env.VITE_DEMO === 'true') {
+    const { demoRequest } = await import('./demo/backend');
+    const reply = await demoRequest(path, options, headers);
+    return { status: reply.status, json: reply.json as Record<string, unknown> };
+  }
+  const res = await fetch(path, { ...options, headers });
+  return { status: res.status, json: await res.json().catch(() => ({})) };
+}
+
 async function request<T>(
   path: string,
   options: RequestInit = {}
@@ -58,12 +72,11 @@ async function request<T>(
   if (memoryToken) {
     headers.Authorization = `Bearer ${memoryToken}`;
   }
-  const res = await fetch(path, { ...options, headers });
-  const json = (await res.json().catch(() => ({}))) as Record<string, unknown>;
-  if (!res.ok) {
+  const { status, json } = await send(path, options, headers);
+  if (status < 200 || status >= 300) {
     throw new ApiError(
-      typeof json.error === 'string' ? json.error : `Request failed (${res.status})`,
-      res.status,
+      typeof json.error === 'string' ? json.error : `Request failed (${status})`,
+      status,
       json
     );
   }

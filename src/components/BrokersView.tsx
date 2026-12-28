@@ -316,7 +316,7 @@ export function BrokersView({
               <input
                 type="text"
                 required
-                pattern="[a-z0-9._-]+"
+                pattern="[a-z0-9._\-]+"
                 value={loginId}
                 onChange={(e) => setLoginId(e.target.value.toLowerCase())}
                 placeholder="broker.name"

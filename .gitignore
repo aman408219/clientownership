@@ -13,3 +13,6 @@ data/*.tmp
 
 # AI Studio internal logs
 .aistudio/
+
+# Vercel build output
+.vercel/

@@ -1,3 +1,4 @@
+import { AsyncLocalStorage } from 'async_hooks';
 import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
@@ -41,7 +42,6 @@ export interface DatabaseState {
 }
 
 export interface SessionEntry {
-  token: string;
   userId: string;
   createdAt: number;
   expiresAt: number;
@@ -52,8 +52,54 @@ const STORE_PATH = path.resolve(DATA_DIR, 'cor-registry.json');
 const TEMP_PATH = path.resolve(DATA_DIR, 'cor-registry.json.tmp');
 
 const SESSION_TTL_MS = 1000 * 60 * 60 * 12; // 12 hours
-const sessions = new Map<string, SessionEntry>();
-const searchTimestampsByUser = new Map<string, number[]>();
+
+/** Everything that must survive between requests. */
+export interface PersistedDocument {
+  db: DatabaseState;
+  sessions: Array<[string, SessionEntry]>;
+  searches: Array<[string, number[]]>;
+}
+
+/**
+ * State owned by a single request when running on a database (see database.ts).
+ * Without it, the module-level state and the JSON file are used.
+ */
+export interface RequestState {
+  db: DatabaseState;
+  sessions: Map<string, SessionEntry>;
+  searches: Map<string, number[]>;
+  dirty: boolean;
+  pending: Promise<unknown>[];
+}
+
+export const requestState = new AsyncLocalStorage<RequestState>();
+
+const memorySessions = new Map<string, SessionEntry>();
+const memorySearches = new Map<string, number[]>();
+
+function sessionStore(): Map<string, SessionEntry> {
+  return requestState.getStore()?.sessions ?? memorySessions;
+}
+
+function searchStore(): Map<string, number[]> {
+  return requestState.getStore()?.searches ?? memorySearches;
+}
+
+function markDirty(): void {
+  const ctx = requestState.getStore();
+  if (ctx) ctx.dirty = true;
+}
+
+// Only a hash of the token is stored, so a database leak does not expose live sessions.
+function sessionKey(token: string): string {
+  return crypto.createHash('sha256').update(token).digest('hex');
+}
+
+/** Work that outlives the handler. On a database it finishes before the state is committed. */
+export function runInBackground(task: Promise<unknown>): void {
+  const safe = task.catch((err) => console.error('Background task failed:', err));
+  requestState.getStore()?.pending.push(safe);
+}
 
 export const DEFAULT_SETTINGS: RegistrySettings = {
   companyName: 'Emperium Properties',
@@ -71,7 +117,7 @@ export const DEFAULT_GHL_SETTINGS: GhlSettings = {
   defaultImportOwnerId: '',
 };
 
-function createEmptyState(): DatabaseState {
+export function createEmptyState(): DatabaseState {
   return {
     initialized: false,
     setupCompletedAt: null,
@@ -93,6 +139,17 @@ function createEmptyState(): DatabaseState {
 
 let dbState: DatabaseState | null = null;
 
+/** Fills in fields missing from data saved by an older version. */
+export function hydrateState(parsed: Partial<DatabaseState>): DatabaseState {
+  return {
+    ...createEmptyState(),
+    ...parsed,
+    settings: { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) },
+    ghlSettings: { ...DEFAULT_GHL_SETTINGS, ...(parsed.ghlSettings || {}) },
+    ghlLogs: Array.isArray(parsed.ghlLogs) ? parsed.ghlLogs : [],
+  };
+}
+
 function ensureDataDir(): void {
   if (!fs.existsSync(DATA_DIR)) {
     fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -100,6 +157,8 @@ function ensureDataDir(): void {
 }
 
 export function loadDb(): DatabaseState {
+  const ctx = requestState.getStore();
+  if (ctx) return ctx.db;
   if (dbState) return dbState;
   ensureDataDir();
   // Verify path confinement
@@ -110,13 +169,7 @@ export function loadDb(): DatabaseState {
     try {
       const raw = fs.readFileSync(STORE_PATH, 'utf8');
       const parsed = JSON.parse(raw) as Partial<DatabaseState>;
-      dbState = {
-        ...createEmptyState(),
-        ...parsed,
-        settings: { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) },
-        ghlSettings: { ...DEFAULT_GHL_SETTINGS, ...(parsed.ghlSettings || {}) },
-        ghlLogs: Array.isArray(parsed.ghlLogs) ? parsed.ghlLogs : [],
-      };
+      dbState = hydrateState(parsed);
       return dbState;
     } catch {
       dbState = createEmptyState();
@@ -127,7 +180,18 @@ export function loadDb(): DatabaseState {
   return dbState;
 }
 
+/** Forgets the cached state so the next loadDb() reads the saved copy. */
+export function reloadDb(): void {
+  dbState = null;
+}
+
 export function saveDb(state: DatabaseState = loadDb()): void {
+  const ctx = requestState.getStore();
+  if (ctx) {
+    ctx.db = state;
+    ctx.dirty = true;
+    return;
+  }
   ensureDataDir();
   if (
     !STORE_PATH.startsWith(DATA_DIR + path.sep) ||
@@ -210,44 +274,50 @@ export function daysUntil(isoDate: string): number {
   return Math.ceil(diffMs / (1000 * 60 * 60 * 24));
 }
 
-export function createSession(userId: string): SessionEntry {
+export function createSession(userId: string): SessionEntry & { token: string } {
   const token = crypto.randomBytes(32).toString('base64url');
   const now = Date.now();
   const entry: SessionEntry = {
-    token,
     userId,
     createdAt: now,
     expiresAt: now + SESSION_TTL_MS,
   };
-  sessions.set(token, entry);
-  return entry;
+  const sessions = sessionStore();
+  for (const [key, existing] of sessions) {
+    if (existing.expiresAt <= now) sessions.delete(key);
+  }
+  sessions.set(sessionKey(token), entry);
+  markDirty();
+  return { token, ...entry };
 }
 
 export function getSession(token: string | undefined): SessionEntry | null {
   if (!token) return null;
-  const entry = sessions.get(token);
-  if (!entry) return null;
-  if (entry.expiresAt <= Date.now()) {
-    sessions.delete(token);
-    return null;
-  }
+  const entry = sessionStore().get(sessionKey(token));
+  if (!entry || entry.expiresAt <= Date.now()) return null;
   return entry;
 }
 
 export function deleteSession(token: string | undefined): void {
-  if (token) sessions.delete(token);
+  if (!token) return;
+  sessionStore().delete(sessionKey(token));
+  markDirty();
 }
 
 export function revokeUserSessions(userId: string): void {
-  for (const [tok, entry] of sessions.entries()) {
-    if (entry.userId === userId) sessions.delete(tok);
+  const sessions = sessionStore();
+  for (const [key, entry] of sessions) {
+    if (entry.userId === userId) sessions.delete(key);
   }
+  markDirty();
 }
 
 export function consumeSearchQuota(
   userId: string,
   limitPerMinute: number
 ): { allowed: boolean; used: number } {
+  const searchTimestampsByUser = searchStore();
+  markDirty();
   const now = Date.now();
   const windowStart = now - 60 * 1000;
   const existing = (searchTimestampsByUser.get(userId) || []).filter(

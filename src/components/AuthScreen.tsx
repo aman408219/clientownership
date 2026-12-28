@@ -218,7 +218,7 @@ export function AuthScreen({
                     <input
                       type="text"
                       required
-                      pattern="[a-z0-9._-]+"
+                      pattern="[a-z0-9._\-]+"
                       value={adminLoginId}
                       onChange={(e) => setAdminLoginId(e.target.value.toLowerCase())}
                       className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 font-mono text-sm text-slate-900 transition-colors focus:border-[#0F766E] focus:outline-none focus:ring-2 focus:ring-teal-500/15"
