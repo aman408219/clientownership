@@ -1,0 +1,208 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Roboto", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: "Roboto", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "Roboto Mono", ui-monospace, SFMono-Regular, monospace;
+  --color-accent: #0f766e;
+  --color-accent-hover: #115e59;
+  --color-canvas: #ffffff;
+  --color-rail: #111827;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: #ffffff;
+    color: #111827;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+  }
+
+  button, a, input, select, textarea {
+    outline-color: #0f766e;
+  }
+}
+
+/* react-toastify: match app font and status colors */
+.Toastify {
+  --toastify-font-family: var(--font-sans);
+  --toastify-color-success: #15803d;
+  --toastify-color-error: #b91c1c;
+  --toastify-color-progress-success: #15803d;
+  --toastify-color-progress-error: #b91c1c;
+}
+
+.Toastify__toast {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Smooth view, popover, modal, and drawer transitions (compositor-only) */
+@keyframes viewEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes modalEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes drawerEnter {
+  from {
+    transform: translateX(28px);
+    opacity: 0.7;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes popoverEnter {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.animate-view-enter {
+  animation: viewEnter 220ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.animate-modal-enter {
+  animation: modalEnter 200ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.animate-drawer-enter {
+  animation: drawerEnter 240ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.animate-fade-in {
+  animation: fadeIn 180ms ease-out backwards;
+}
+
+.animate-popover-enter {
+  animation: popoverEnter 170ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+@keyframes sparkleBlast {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) translate(0px, 0px) scale(0.3) rotate(0deg);
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) translate(var(--sx, 0px), var(--sy, -36px)) scale(var(--ss, 1)) rotate(var(--sr, 90deg));
+  }
+}
+
+@keyframes signInPop {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.035);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-sparkle-blast {
+  animation: sparkleBlast 680ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-signin-pop {
+  animation: signInPop 380ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-view-enter,
+  .animate-modal-enter,
+  .animate-drawer-enter,
+  .animate-fade-in,
+  .animate-popover-enter,
+  .animate-sparkle-blast,
+  .animate-signin-pop {
+    animation: none !important;
+  }
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Crisp custom scrollbars for tables, split panes, modals, and slide-over panels */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  html,
+  body,
+  #root,
+  main {
+    background: #ffffff !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+}
+

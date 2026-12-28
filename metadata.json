@@ -1,0 +1,6 @@
+{
+  "name": "Emperium — Client Ownership Registry",
+  "description": "Centralized real-estate client registration, duplicate prevention, dispute resolution, ownership expiry, KYC review, project catalogue, and sales pipeline registry.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

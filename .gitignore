@@ -1,0 +1,15 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+
+# Runtime database (client data, password hashes)
+data/*.json
+data/*.tmp
+
+# AI Studio internal logs
+.aistudio/
