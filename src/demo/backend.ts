@@ -1,6 +1,6 @@
 import './shims/globals';
 import { createApp } from '../../server/app';
-import { reloadDb } from '../../server/store';
+import { isSetupRequired, reloadDb } from '../../server/store';
 import type { DemoReply, DemoRequest } from './shims/express';
 
 /**
@@ -11,6 +11,30 @@ const app = createApp() as unknown as {
   handle: (request: Omit<DemoRequest, 'params'>) => Promise<DemoReply>;
 };
 
+// Public demo credentials. They exist only in this build, never in the server version.
+const DEMO_PASSWORD = '123456789';
+const DEMO_SETUP = {
+  name: 'admin',
+  loginId: 'admin',
+  email: 'admin@gmail.com',
+  password: DEMO_PASSWORD,
+  companyName: 'Emperium Properties',
+  seedSample: true,
+  samplePassword: DEMO_PASSWORD, // agents and brokers
+};
+
+/** Creates the demo accounts on the first visit, so the setup form never appears. */
+async function ensureDemoAccounts(): Promise<void> {
+  if (!isSetupRequired()) return;
+  await app.handle({
+    method: 'POST',
+    path: '/api/auth/setup',
+    query: {},
+    headers: {},
+    body: DEMO_SETUP,
+  });
+}
+
 export async function demoRequest(
   path: string,
   options: RequestInit,
@@ -19,6 +43,7 @@ export async function demoRequest(
   const url = new URL(path, window.location.origin);
   reloadDb(); // another tab may have saved since the last request
   try {
+    await ensureDemoAccounts();
     return await app.handle({
       method: options.method ?? 'GET',
       path: url.pathname,

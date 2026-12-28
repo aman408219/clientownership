@@ -27,6 +27,10 @@ View your app in AI Studio: https://ai.studio/apps/65a29070-bdc2-4302-8e22-f092f
 `localStorage`, so no server or database is needed. Each browser has its own separate data, and
 GoHighLevel is not connected.
 
+The accounts are created on the first visit, all with the password `123456789`: `admin`,
+`agent.priya`, `agent.rohan`, `broker.vikram`, `broker.ananya` and `broker.kabir`. They are defined
+in `src/demo/backend.ts`.
+
 ### Live, with shared data
 
 1. Set `buildCommand` in `vercel.json` to `npm run build && node scripts/build-vercel.mjs` and
