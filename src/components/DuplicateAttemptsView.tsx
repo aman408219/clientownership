@@ -153,7 +153,7 @@ export function DuplicateAttemptsView({
         />
       ) : (
         <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
-          <div className="max-h-[calc(100dvh-280px)] min-h-[260px] overflow-auto overscroll-contain">
+          <div className="max-h-[calc(100dvh-280px)] min-h-[260px] overflow-auto overscroll-x-contain">
             <table className="w-full text-left text-sm">
               <thead className="sticky top-0 z-10 bg-slate-50 text-xs font-medium text-slate-500 shadow-[inset_0_-1px_0_#e2e8f0]">
                 <tr>

@@ -89,7 +89,7 @@ export function KycQueueView({ onDataChanged, refreshSignal }: KycQueueViewProps
         />
       ) : (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          <div className="rounded-lg border border-slate-200 bg-white divide-y divide-slate-100 lg:col-span-5 self-start lg:max-h-[calc(100dvh-230px)] lg:overflow-y-auto overscroll-contain">
+          <div className="rounded-lg border border-slate-200 bg-white divide-y divide-slate-100 lg:col-span-5 self-start lg:max-h-[calc(100dvh-230px)] lg:overflow-y-auto overscroll-x-contain">
             {filtered.map((u) => (
               <button
                 key={u.id}
@@ -118,7 +118,7 @@ export function KycQueueView({ onDataChanged, refreshSignal }: KycQueueViewProps
             ))}
           </div>
 
-          <div className="rounded-lg border border-slate-200 bg-white p-6 lg:col-span-7 space-y-6 lg:max-h-[calc(100dvh-230px)] lg:overflow-y-auto overscroll-contain">
+          <div className="rounded-lg border border-slate-200 bg-white p-6 lg:col-span-7 space-y-6 lg:max-h-[calc(100dvh-230px)] lg:overflow-y-auto overscroll-x-contain">
             {!selected ? (
               <p className="text-sm text-slate-500">Select an account to review KYC details.</p>
             ) : (

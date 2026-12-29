@@ -228,7 +228,7 @@ export function PipelineView({
       <div
         ref={boardScrollRef}
         onDragOver={handleBoardDragOver}
-        className="overflow-x-auto pb-4 overscroll-contain"
+        className="overflow-x-auto pb-4 overscroll-x-contain"
       >
         <div className="grid min-w-[1140px] grid-cols-6 items-start gap-4">
           {PIPELINE_STAGES.map((stage) => {
@@ -276,7 +276,7 @@ export function PipelineView({
                   </p>
                 </div>
 
-                <div className="max-h-[calc(100dvh-280px)] min-h-[200px] flex-1 space-y-2.5 overflow-y-auto overscroll-contain p-2.5">
+                <div className="max-h-[calc(100dvh-280px)] min-h-[200px] flex-1 space-y-2.5 overflow-y-auto overscroll-x-contain p-2.5">
                   {isDropTarget && (
                     <div className="flex items-center justify-center rounded-lg border-2 border-dashed border-[#0F766E]/60 bg-white/80 px-3 py-2.5 text-xs font-medium text-[#0F766E] animate-fade-in">
                       Drop to move to {stage}

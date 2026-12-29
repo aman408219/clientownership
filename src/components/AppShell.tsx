@@ -168,6 +168,11 @@ export function AppShell({
     loadNotifications();
   }, [user.id, refreshSignal]);
 
+  // Below lg the document is the scroller, so start each page at the top
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [activeNav]);
+
   useEffect(() => {
     if (desktopOpen) setRailTooltip(null);
   }, [desktopOpen]);
@@ -558,7 +563,8 @@ export function AppShell({
           </div>
         </header>
 
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+        {/* Below lg the document scrolls. A scroll container here would swallow touch swipes. */}
+        <div className="min-h-0 flex-1 lg:overflow-y-auto lg:overscroll-contain">
           <main
             key={activeNav}
             className="mx-auto w-full max-w-[1440px] px-5 py-6 lg:px-8 lg:py-8 animate-view-enter"

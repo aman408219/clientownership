@@ -359,7 +359,7 @@ export function DashboardView({
               No registered clients yet.
             </p>
           ) : (
-            <div className="max-h-[380px] overflow-auto overscroll-contain">
+            <div className="max-h-[380px] overflow-auto overscroll-x-contain">
               <table className="w-full text-left text-sm">
                 <thead className="sticky top-0 z-10 bg-slate-50 text-xs font-medium text-slate-500 shadow-[inset_0_-1px_0_#f1f5f9]">
                   <tr>

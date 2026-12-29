@@ -457,7 +457,7 @@ export function ProjectsView({ user, refreshSignal }: ProjectsViewProps) {
                 </form>
               )}
 
-              <div className="mt-4 max-h-[300px] overflow-auto overscroll-contain rounded-md border border-slate-200">
+              <div className="mt-4 max-h-[300px] overflow-auto overscroll-x-contain rounded-md border border-slate-200">
                 <table className="w-full text-left text-xs">
                   <thead className="sticky top-0 z-10 bg-slate-50 text-slate-500 shadow-[inset_0_-1px_0_#e2e8f0]">
                     <tr>

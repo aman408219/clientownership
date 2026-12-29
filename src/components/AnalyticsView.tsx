@@ -176,7 +176,7 @@ export function AnalyticsView({ refreshSignal }: { refreshSignal: number }) {
             Agent & Broker Leaderboard
           </h3>
         </div>
-        <div className="max-h-[420px] overflow-auto overscroll-contain">
+        <div className="max-h-[420px] overflow-auto overscroll-x-contain">
           <table className="w-full text-left text-sm">
             <thead className="sticky top-0 z-10 bg-slate-50 text-xs font-medium text-slate-500 shadow-[inset_0_-1px_0_#e2e8f0]">
               <tr>
@@ -233,7 +233,7 @@ export function AnalyticsView({ refreshSignal }: { refreshSignal: number }) {
         <div className="border-b border-slate-100 px-6 py-4">
           <h3 className="text-base font-semibold text-slate-900">Project Performance Summary</h3>
         </div>
-        <div className="max-h-[420px] overflow-auto overscroll-contain">
+        <div className="max-h-[420px] overflow-auto overscroll-x-contain">
           <table className="w-full text-left text-sm">
             <thead className="sticky top-0 z-10 bg-slate-50 text-xs font-medium text-slate-500 shadow-[inset_0_-1px_0_#e2e8f0]">
               <tr>
